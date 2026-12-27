@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simple Resume App</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; color: #222; }
+        main { max-width: 900px; margin: 30px auto; padding: 20px; }
+        .panel { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px #ddd; }
+        form { display: grid; gap: 12px; }
+        label { font-weight: bold; }
+        input, textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #bbb; border-radius: 4px; }
+        textarea { min-height: 90px; }
+        button { width: fit-content; padding: 10px 18px; border: 0; border-radius: 4px; background: #2563eb; color: white; cursor: pointer; }
+        .resume { margin-top: 24px; }
+        .resume h1 { margin-bottom: 4px; }
+        .subtitle { color: #555; }
+        .resume section { margin-top: 18px; }
+        .resume h2 { border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+        .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .skill { background: #e8eefc; padding: 5px 9px; border-radius: 14px; }
+        .print { background: #374151; margin-left: 8px; }
+        @media print {
+            form, h1.app-title { display: none; }
+            body { background: white; }
+            main { max-width: none; margin: 0; padding: 0; }
+            .panel { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1 class="app-title">Resume Builder</h1>
+    <div class="panel">
+        <form method="post">
+            <label for="name">Full name</label>
+            <input id="name" name="name" value="{{ resume.name if resume else '' }}" required>
+
+            <label for="title">Professional title</label>
+            <input id="title" name="title" value="{{ resume.title if resume else '' }}">
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" value="{{ resume.email if resume else '' }}">
+
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" value="{{ resume.phone if resume else '' }}">
+
+            <label for="address">Address</label>
+            <input id="address" name="address" value="{{ resume.address if resume else '' }}">
+
+            <label for="summary">Professional summary</label>
+            <textarea id="summary" name="summary">{{ resume.summary if resume else '' }}</textarea>
+
+            <label for="education">Education</label>
+            <textarea id="education" name="education">{{ resume.education if resume else '' }}</textarea>
+
+            <label for="experience">Experience</label>
+            <textarea id="experience" name="experience">{{ resume.experience if resume else '' }}</textarea>
+
+            <label for="skills">Skills (comma separated)</label>
+            <input id="skills" name="skills" value="{{ ', '.join(resume.skills) if resume else '' }}">
+
+            <div>
+                <button type="submit">Create Resume</button>
+                {% if resume %}
+                <button class="print" type="button" onclick="window.print()">Print</button>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if resume %}
+        <article class="resume">
+            <h1>{{ resume.name }}</h1>
+            {% if resume.title %}<div class="subtitle">{{ resume.title }}</div>{% endif %}
+            <div>
+                {{ resume.email }}{% if resume.email and resume.phone %} | {% endif %}{{ resume.phone }}
+                {% if resume.address %}<br>{{ resume.address }}{% endif %}
+            </div>
+
+            {% if resume.summary %}
+            <section><h2>Summary</h2><p>{{ resume.summary }}</p></section>
+            {% endif %}
+            {% if resume.education %}
+            <section><h2>Education</h2><p>{{ resume.education }}</p></section>
+            {% endif %}
+            {% if resume.experience %}
+            <section><h2>Experience</h2><p>{{ resume.experience }}</p></section>
+            {% endif %}
+            {% if resume.skills %}
+            <section><h2>Skills</h2><div class="skills">{% for skill in resume.skills %}<span class="skill">{{ skill }}</span>{% endfor %}</div></section>
+            {% endif %}
+        </article>
+        {% endif %}
+    </div>
+</main>
+</body>
+</html>
